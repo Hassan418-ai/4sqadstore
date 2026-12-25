@@ -1,0 +1,24 @@
+name: Build
+on: [push, workflow_dispatch]
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: macos-latest
+    env:
+      APP_VERSION: 1.0.${{ github.run_number }}
+      APP_BUILD: ${{ github.run_number }}
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version: stable
+          cache: false
+      - run: |
+          unzip -qo 4squad-store-source.zip
+          sudo xcode-select -s "$(ls -d /Applications/Xcode*.app | grep -vi beta | sort -V | tail -1)"
+          command -v cmake || brew install cmake
+          bash Scripts/make-ipa.sh
+          gh release create "v$APP_VERSION" 4squad-Store.ipa --title "4squad Store $APP_VERSION" --notes "Install with siboot"
+          gh api -X PUT "repos/$GITHUB_REPOSITORY/contents/blocked.txt" -f message="Add blocked list" -f content="$(base64 < blocked.txt | tr -d '\n')" || true
