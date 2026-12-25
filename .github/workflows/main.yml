@@ -38,7 +38,7 @@ jobs:
           cache: false
       - name: Build and publish the IPA
         run: |
-          unzip -qo 4squad-store-source (1).zip
+          unzip -qo "4squad-store-source (1).zip"
           sudo xcode-select -s "$(ls -d /Applications/Xcode*.app | grep -vi beta | sort -V | tail -1)"
           command -v cmake || brew install cmake
           bash Scripts/make-ipa.sh
